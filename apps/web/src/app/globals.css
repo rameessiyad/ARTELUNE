@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* Class-based dark mode, toggled by next-themes on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- ARTELUNE design tokens -------------------------------------------------
+   Semantic variables swap per theme; components only use semantic utilities
+   (bg-surface, text-muted, border-border ...). The dark palette is hand-tuned
+   (not an inversion): lifted primary, tinted "soft" fills, deeper shadows. */
+:root {
+  --background: #f7f8fc;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --border: #e6e8f2;
+  --foreground: #11152b;
+  --muted: #59647b;
+  --hover: #f1f2f9;
+  --workspace: #e8eaf3;
+
+  --primary: #7565f5;
+  --primary-hover: #6455e6;
+  --primary-foreground: #ffffff;
+  --primary-soft: #efedff;
+  --secondary: #35bdeb;
+  --secondary-soft: #e6f7fd;
+  --accent: #26c99a;
+  --accent-soft: #e4f8f1;
+  --danger: #d93a40;
+  --danger-soft: #fdecec;
+
+  --skeleton: #eceef7;
+  --skeleton-shine: rgb(255 255 255 / 0.6);
+  --sh-card: 0 1px 2px rgb(17 21 43 / 0.04), 0 1px 3px rgb(17 21 43 / 0.03);
+  --sh-hover: 0 8px 24px -8px rgb(17 21 43 / 0.14), 0 2px 6px rgb(17 21 43 / 0.04);
+  --sh-pop: 0 12px 32px -8px rgb(17 21 43 / 0.18), 0 2px 8px rgb(17 21 43 / 0.06);
+  --sh-glow: 0 6px 18px -6px rgb(117 101 245 / 0.55);
+  --sh-select: 0 0 0 1px var(--primary);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #090d1b;
+  --surface: #10172a;
+  --elevated: #19243b;
+  --border: #34415c;
+  --foreground: #f4f6ff;
+  --muted: #a6b2ca;
+  --hover: #222f49;
+  --workspace: #060913;
+
+  --primary: #9b83ff;
+  --primary-hover: #ac98ff;
+  --primary-foreground: #090d1b; /* dark text on the neon violet keeps strong contrast */
+  --primary-soft: rgb(155 131 255 / 0.16);
+  --secondary: #38cfff;
+  --secondary-soft: rgb(56 207 255 / 0.14);
+  --accent: #38ddb0;
+  --accent-soft: rgb(56 221 176 / 0.14);
+  --danger: #ff7a7f;
+  --danger-soft: rgb(255 122 127 / 0.14);
+
+  --skeleton: #19243b;
+  --skeleton-shine: rgb(255 255 255 / 0.07);
+  --sh-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --sh-hover: 0 10px 28px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+  --sh-pop: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
+  /* Neon is reserved for primary actions, selection and focus. */
+  --sh-glow: 0 0 0 1px rgb(155 131 255 / 0.45), 0 6px 22px -6px rgb(155 131 255 / 0.6);
+  --sh-select: 0 0 0 1px var(--primary), 0 0 18px -4px rgb(155 131 255 / 0.55);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-hover: var(--hover);
+  --color-workspace: var(--workspace);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-dark: #11152b; /* static: modal/drawer scrims */
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: var(--sh-card);
+  --shadow-hover: var(--sh-hover);
+  --shadow-pop: var(--sh-pop);
+  --shadow-glow: var(--sh-glow);
+  --shadow-select: var(--sh-select);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button { cursor: pointer; }
+  ::selection { background: var(--primary-soft); }
+}
+
+/* Applied to <html> for ~300ms while the theme changes, so colors fade
+   instead of snapping. Not left on permanently to keep interactions cheap. */
+.theme-transitioning, .theme-transitioning *, .theme-transitioning *::before, .theme-transitioning *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, fill 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: var(--skeleton); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+  .theme-transitioning, .theme-transitioning * { transition: none !important; }
+}

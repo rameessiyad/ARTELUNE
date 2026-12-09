@@ -1,0 +1,107 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Logo } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
+import { primaryNav, secondaryNav, type NavItem } from "@/config/navigation";
+import { transitions } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      title={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+        active ? "text-primary" : "text-muted hover:bg-hover hover:text-foreground",
+        collapsed && "justify-center px-0",
+      )}
+    >
+      {active && (
+        <motion.span layoutId="nav-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-primary-soft dark:shadow-select" />
+      )}
+      <Icon className="relative h-[18px] w-[18px] shrink-0" strokeWidth={active ? 2.1 : 1.8} />
+      {!collapsed && <span className="relative truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
+function SidebarContent({ collapsed, onNavigate, onToggle, onClose }: { collapsed: boolean; onNavigate?: () => void; onToggle?: () => void; onClose?: () => void }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className={cn("flex h-16 shrink-0 items-center border-b border-border", collapsed ? "justify-center" : "justify-between px-5")}>
+        <Logo showText={!collapsed} />
+        {onClose && (
+          <Button variant="ghost" size="sm" icon aria-label="Close menu" onClick={onClose}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main">
+        {primaryNav.map((item) => (
+          <NavLink key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+        ))}
+        <div className="my-2 h-px bg-border" />
+        {secondaryNav.map((item) => (
+          <NavLink key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+        ))}
+      </nav>
+      <div className={cn("shrink-0 border-t border-border p-3", collapsed && "flex justify-center")}>
+        {!collapsed && <p className="mb-2 px-3 text-xs text-muted">Create without limits.</p>}
+        {onToggle && (
+          <Button variant="ghost" size={collapsed ? "md" : "sm"} icon={collapsed} onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={cn(!collapsed && "w-full justify-start px-3")}>
+            {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <><PanelLeftClose className="h-[18px] w-[18px]" /> Collapse</>}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface SidebarProps {
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: SidebarProps) {
+  return (
+    <>
+      <motion.aside
+        initial={false}
+        animate={{ width: collapsed ? 72 : 248 }}
+        transition={transitions.base}
+        className="sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-border bg-surface lg:block"
+      >
+        <SidebarContent collapsed={collapsed} onToggle={onToggleCollapsed} />
+      </motion.aside>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div className="absolute inset-0 bg-dark/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCloseMobile} />
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={transitions.base}
+              className="absolute inset-y-0 left-0 w-[260px] bg-surface shadow-pop"
+            >
+              <SidebarContent collapsed={false} onNavigate={onCloseMobile} onClose={onCloseMobile} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
