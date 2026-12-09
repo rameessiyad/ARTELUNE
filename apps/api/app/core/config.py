@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     app_name: str = "ARTELUNE API"
     app_env: str = "development"
-    app_version: str = "0.3.0"
+    app_version: str = "0.4.0"
     api_v1_prefix: str = "/api/v1"
     # Comma-separated in the environment, e.g. "http://localhost:3000,https://app.example.com"
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
@@ -29,9 +29,10 @@ class Settings(BaseSettings):
     cookie_domain: str | None = None
 
     # File storage (local provider for development; add S3/Cloudinary providers behind the same interface)
-    storage_backend: Literal["local"] = "local"
+    storage_backend: Literal["local", "s3", "cloudinary"] = "local"  # only "local" is implemented today
     storage_local_path: str = "./storage"
     max_upload_bytes: int = 10 * 1024 * 1024
+    max_svg_bytes: int = 512 * 1024
 
     # Rate limiting for auth endpoints (in-process; swap for Redis when scaling out)
     rate_limit_enabled: bool = True

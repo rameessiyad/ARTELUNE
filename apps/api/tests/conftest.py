@@ -35,7 +35,7 @@ def _clean_db():
     reset_rate_limits()
     yield
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE users, workspaces, workspace_members, projects, refresh_tokens, design_documents, assets RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE users, workspaces, workspace_members, projects, refresh_tokens, design_documents, assets, asset_folders, templates, template_favorites RESTART IDENTITY CASCADE"))
 
 
 def new_client() -> TestClient:
@@ -59,3 +59,26 @@ def client() -> TestClient:
 @pytest.fixture
 def user(client: TestClient) -> dict:
     return signup(client)
+
+# ---- tiny valid image builders (real headers, so content validation is exercised honestly)
+import struct  # noqa: E402
+import zlib  # noqa: E402
+
+
+def make_png(w: int = 4, h: int = 3) -> bytes:
+    def chunk(tag: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
+    raw = b"".join(b"\x00" + b"\xff\x00\x00" * w for _ in range(h))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def make_jpeg(w: int = 8, h: int = 6) -> bytes:
+    return b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00" + b"\xff\xc0\x00\x11\x08" + struct.pack(">HH", h, w) + b"\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01" + b"\xff\xd9"
+
+
+def make_webp(w: int = 10, h: int = 5) -> bytes:
+    body = b"VP8X" + struct.pack("<I", 10) + b"\x00\x00\x00\x00" + (w - 1).to_bytes(3, "little") + (h - 1).to_bytes(3, "little")
+    return b"RIFF" + struct.pack("<I", len(body) + 4) + b"WEBP" + body
+
+
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect width="40" height="20" fill="#7565F5"/></svg>'

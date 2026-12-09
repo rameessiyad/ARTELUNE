@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useArtboard, useEditor, useSelection } from "../editor-context";
 import { FONTS } from "../engine/fonts";
 import type { ImageMask, SelectionSnapshot } from "../engine/types";
+import { ACCEPT } from "@/features/assets/validation";
 import { useImageUpload } from "../use-image-upload";
 
 const SIZE_PRESETS = [
@@ -87,7 +88,7 @@ function ImageSection({ s }: { s: SelectionSnapshot }) {
   const replace = async (file?: File) => {
     if (!file) return;
     const asset = await upload(file);
-    if (asset) await engine.replaceImage(resolveAssetUrl(asset.url), asset.url);
+    if (asset) await engine.replaceImage(resolveAssetUrl(asset.asset_url), asset.asset_url);
   };
   return (
     <PanelSection title="Image">
@@ -99,7 +100,7 @@ function ImageSection({ s }: { s: SelectionSnapshot }) {
           ))}
         </div>
       </div>
-      <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp" onChange={(e) => { void replace(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={input} type="file" hidden accept={ACCEPT} onChange={(e) => { void replace(e.target.files?.[0]); e.target.value = ""; }} />
       <Button variant="secondary" size="sm" className="w-full" loading={busy} onClick={() => input.current?.click()}>
         {!busy && <ImageUp className="h-4 w-4" />} Replace image
       </Button>

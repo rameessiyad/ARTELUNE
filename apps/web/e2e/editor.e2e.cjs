@@ -152,7 +152,7 @@ function png(w,h,rgb){ const chunk=(t,d)=>{ const len=Buffer.alloc(4); len.write
   });
 
   await step("image upload via panel adds an image layer", async () => {
-    await page.getByLabel("Images", { exact: true }).click();
+    await page.getByLabel("Assets", { exact: true }).click();
     await page.locator('input[type="file"]').first().setInputFiles({ name: "swatch.png", mimeType: "image/png", buffer: png(200, 120, [117, 101, 245]) });
     await page.getByRole("img", { name: "swatch.png" }).waitFor({ timeout: 10000 });
     await page.getByLabel("Layers", { exact: true }).click();
@@ -161,7 +161,7 @@ function png(w,h,rgb){ const chunk=(t,d)=>{ const len=Buffer.alloc(4); len.write
   });
 
   await step("rejects invalid upload (client validation)", async () => {
-    await page.getByLabel("Images", { exact: true }).click();
+    await page.getByLabel("Assets", { exact: true }).click();
     await page.locator('input[type="file"]').first().setInputFiles({ name: "x.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
     await page.getByRole("alert").filter({ hasText: /Unsupported/ }).waitFor({ timeout: 4000 });
   });
@@ -215,6 +215,106 @@ function png(w,h,rgb){ const chunk=(t,d)=>{ const len=Buffer.alloc(4); len.write
     await page.getByLabel("Layers", { exact: true }).click();
     await page.getByLabel("Select layer", { exact: false }).count();
     if ((await layerCount()) !== before) throw new Error("count changed while typing in field");
+  });
+
+
+  /* ------------------------------------------------------------ Phase 4: templates & asset library */
+  let templateEditorUrl;
+  await step("templates: search, favorite, preview and use creates an independent design", async () => {
+    await page.goto(BASE + "/templates");
+    await page.getByRole("tab", { name: /Posters/ }).waitFor({ timeout: 15000 });
+    await page.getByPlaceholder("Search templates…").fill("thumbnail");
+    await page.getByRole("heading", { name: "Bold Video Thumbnail" }).waitFor({ timeout: 8000 });
+    if ((await page.getByRole("heading", { name: "Business Promotion Poster" }).count()) !== 0) throw new Error("search did not filter");
+    await page.getByLabel("Add Bold Video Thumbnail to favorites").click();
+    await page.getByRole("tab", { name: /Favorites/ }).click();
+    await page.getByRole("heading", { name: "Bold Video Thumbnail" }).waitFor({ timeout: 8000 });
+    await page.getByLabel("Preview Bold Video Thumbnail").click();
+    await page.getByRole("dialog").getByText("1280 × 720 px").waitFor();
+    await page.getByRole("button", { name: "Use this template" }).click();
+    await page.waitForURL(/\/editor\//, { timeout: 15000 });
+    await page.locator("canvas.upper-canvas").waitFor({ timeout: 15000 });
+    await page.getByLabel("Layers", { exact: true }).click();
+    await page.waitForTimeout(1500);
+    if ((await layerCount()) < 5) throw new Error("template layers=" + (await layerCount()));
+    const w = await page.getByLabel("W", { exact: true }).inputValue();
+    if (w !== "1280") throw new Error("canvas width " + w);
+  });
+
+  await step("editing a template copy does not change the template; a second copy is pristine", async () => {
+    await page.getByLabel("Text", { exact: true }).click();
+    await page.getByLabel("Add a heading").click();
+    await page.waitForTimeout(800);
+    await page.locator('[role="status"]', { hasText: "Saved" }).waitFor({ timeout: 8000 });
+    await page.getByLabel("Layers", { exact: true }).click();
+    await page.waitForTimeout(500);
+    const before = await layerCount();
+    await page.goto(BASE + "/templates");
+    await page.getByRole("tab", { name: /Posters/ }).waitFor({ timeout: 15000 });
+    await page.getByPlaceholder("Search templates…").fill("thumbnail");
+    await page.getByLabel("Preview Bold Video Thumbnail").click();
+    await page.getByRole("button", { name: "Use this template" }).click();
+    await page.waitForURL(/\/editor\//, { timeout: 15000 });
+    await page.locator("canvas.upper-canvas").waitFor({ timeout: 15000 });
+    await page.getByLabel("Layers", { exact: true }).click();
+    await page.waitForTimeout(1500);
+    if ((await layerNames()).some((n) => /^Heading/.test(n))) throw new Error("second copy contains the first copy's edit");
+    if (!(before > 0)) throw new Error("no layers");
+    templateEditorUrl = page.url();
+  });
+
+  await step("asset library: upload (PNG+SVG), folder, move, rename, favorite, delete", async () => {
+    await page.goto(BASE + "/assets");
+    await page.getByRole("heading", { name: "Assets" }).waitFor();
+    await page.locator('input[type="file"]').first().setInputFiles([
+      { name: "mint.png", mimeType: "image/png", buffer: png(200, 300, [38, 201, 154]) },
+      { name: "logo.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" onload="alert(1)"><script>alert(1)</script><rect width="100" height="60" fill="#9B6DFF"/></svg>') },
+    ]);
+    await page.getByRole("button", { name: "View mint.png" }).waitFor({ timeout: 10000 });
+    await page.getByRole("button", { name: "View logo.svg" }).waitFor({ timeout: 10000 });
+    const svgSrc = await page.getByRole("img", { name: "logo.svg" }).getAttribute("src");
+    const svgText = await (await ctx.request.get(svgSrc)).text();
+    if (/script|onload/i.test(svgText)) throw new Error("svg not sanitized: " + svgText);
+    await page.getByLabel("New folder").click();
+    await page.getByLabel("Folder name").fill("Brand");
+    await page.getByRole("button", { name: "Create folder" }).click();
+    await page.getByRole("button", { name: /^Brand/ }).waitFor();
+    await page.getByRole("button", { name: "All assets" }).click();
+    await page.getByLabel("Actions for mint.png").click();
+    await page.getByRole("button", { name: "Move to folder" }).click();
+    await page.getByLabel("Destination folder").selectOption({ label: "Brand" });
+    await page.getByRole("button", { name: "Move", exact: true }).click();
+    await page.getByRole("button", { name: "View mint.png" }).waitFor({ state: "detached", timeout: 2000 }).catch(() => {});
+    await page.getByRole("button", { name: /^Brand/ }).click();
+    await page.getByRole("button", { name: "View mint.png" }).waitFor({ timeout: 8000 });
+    await page.getByLabel("Actions for mint.png").click();
+    await page.getByRole("button", { name: "Rename" }).click();
+    await page.getByRole("dialog").getByLabel("Name").fill("mint-renamed.png");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "View mint-renamed.png" }).waitFor({ timeout: 8000 });
+    await page.getByLabel("Add to favorites").click();
+    await page.getByRole("button", { name: "Favorites", exact: true }).click();
+    await page.getByRole("button", { name: "View mint-renamed.png" }).waitFor({ timeout: 8000 });
+    await page.getByLabel("Actions for mint-renamed.png").click();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Delete asset" }).click();
+    await page.getByRole("button", { name: "View mint-renamed.png" }).waitFor({ state: "detached", timeout: 8000 });
+  });
+
+  await step("editor asset panel: folder/type filters and insert saved asset survives reload", async () => {
+    await page.goto(templateEditorUrl);
+    await page.locator("canvas.upper-canvas").waitFor({ timeout: 15000 });
+    await page.getByLabel("Assets", { exact: true }).click();
+    await page.getByLabel("Add logo.svg to the canvas").click();
+    await page.waitForTimeout(1500);
+    await page.getByLabel("Layers", { exact: true }).click();
+    const n1 = await layerCount();
+    await page.locator('[role="status"]', { hasText: "Saved" }).waitFor({ timeout: 8000 });
+    await page.reload();
+    await page.locator("canvas.upper-canvas").waitFor({ timeout: 15000 });
+    await page.getByLabel("Layers", { exact: true }).click();
+    await page.waitForTimeout(1500);
+    if ((await layerCount()) !== n1) throw new Error(`layers ${n1} -> ${await layerCount()} after reload`);
   });
 
   await step("dark theme renders editor", async () => {

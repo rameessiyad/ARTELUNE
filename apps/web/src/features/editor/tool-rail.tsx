@@ -1,24 +1,24 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Hexagon, ImagePlus, Layers, MousePointer2, Type, type LucideIcon } from "lucide-react";
+import { Hexagon, Images, Layers, MousePointer2, Type, type LucideIcon } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { buttonMotion, transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export type Tool = "select" | "text" | "shapes" | "images" | "layers";
+export type Tool = "select" | "text" | "shapes" | "assets" | "layers";
 
 const TOOLS: { id: Tool; label: string; icon: LucideIcon }[] = [
   { id: "select", label: "Select", icon: MousePointer2 },
   { id: "text", label: "Text", icon: Type },
   { id: "shapes", label: "Shapes", icon: Hexagon },
-  { id: "images", label: "Images", icon: ImagePlus },
+  { id: "assets", label: "Assets", icon: Images },
   { id: "layers", label: "Layers", icon: Layers },
 ];
 
 export function ToolRail({ tool, onChange }: { tool: Tool; onChange: (t: Tool) => void }) {
   return (
-    <nav aria-label="Tools" className="z-20 flex w-14 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-3">
+    <nav aria-label="Tools" className="z-20 flex w-14 shrink-0 flex-col items-center gap-1 border-r border-border bg-sidebar py-3">
       {TOOLS.map(({ id, label, icon: Icon }) => {
         const active = tool === id;
         return (
@@ -28,9 +28,9 @@ export function ToolRail({ tool, onChange }: { tool: Tool; onChange: (t: Tool) =
               onClick={() => onChange(active && id !== "select" ? "select" : id)}
               aria-label={label}
               aria-pressed={active}
-              className={cn("relative flex h-10 w-10 items-center justify-center rounded-md transition-colors", active ? "text-primary" : "text-muted hover:bg-hover hover:text-foreground")}
+              className={cn("relative flex h-10 w-10 items-center justify-center rounded-md transition-colors", active ? "text-selected" : "text-muted hover:bg-hover hover:text-foreground")}
             >
-              {active && <motion.span layoutId="tool-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-primary-soft dark:shadow-select" />}
+              {active && <motion.span layoutId="tool-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-selected-soft dark:shadow-select" />}
               <Icon className="relative h-[18px] w-[18px]" strokeWidth={active ? 2.2 : 1.8} />
             </motion.button>
           </Tooltip>

@@ -13,7 +13,7 @@ export function WelcomeHero() {
   const { user } = useAuth();
   const { createProject } = useProjectActions();
   return (
-    <Card className="relative overflow-hidden p-6 sm:p-8">
+    <Card className="hairline-gradient relative overflow-hidden p-6 sm:p-8">
       <div className="relative z-10 max-w-lg">
         <p className="text-sm font-medium text-primary">Create without limits.</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Welcome back, {user?.full_name.split(" ")[0]}</h1>

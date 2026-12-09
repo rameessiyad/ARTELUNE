@@ -13,7 +13,7 @@ interface ModalProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md" }: ModalProps) {
@@ -34,7 +34,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-dark/40"
+            className="absolute inset-0 bg-scrim backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -45,11 +45,11 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={transitions.base}
-            className={`relative flex max-h-[90dvh] w-full ${size === "sm" ? "max-w-md" : "max-w-2xl"} flex-col rounded-t-lg border border-border bg-elevated shadow-pop sm:rounded-lg`}
+            className={`relative flex max-h-[90dvh] w-full ${{ sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-5xl" }[size]} flex-col rounded-t-lg border border-border bg-elevated shadow-pop sm:rounded-lg`}
           >
             <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
               <div>

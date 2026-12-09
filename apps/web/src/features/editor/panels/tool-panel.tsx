@@ -3,12 +3,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { transitions } from "@/lib/motion";
 import type { Tool } from "../tool-rail";
-import { ImagesPanel } from "./images-panel";
+import { AssetsPanel } from "./assets-panel";
 import { LayersPanel } from "./layers-panel";
 import { ShapesPanel } from "./shapes-panel";
 import { TextPanel } from "./text-panel";
 
-const TITLES: Record<Exclude<Tool, "select">, string> = { text: "Text", shapes: "Shapes", images: "Images", layers: "Layers" };
+const TITLES: Record<Exclude<Tool, "select">, string> = { text: "Text", shapes: "Shapes", assets: "Assets", layers: "Layers" };
 
 /** Slide-out panel next to the tool rail. Overlays the canvas on small screens, pushes it on desktop. */
 export function ToolPanel({ tool }: { tool: Tool }) {
@@ -29,7 +29,7 @@ export function ToolPanel({ tool }: { tool: Tool }) {
             <div className="min-h-0 flex-1 overflow-y-auto">
               {tool === "text" && <TextPanel />}
               {tool === "shapes" && <ShapesPanel />}
-              {tool === "images" && <ImagesPanel />}
+              {tool === "assets" && <AssetsPanel />}
               {tool === "layers" && <LayersPanel />}
             </div>
           </div>

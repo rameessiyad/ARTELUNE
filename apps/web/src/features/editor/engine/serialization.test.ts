@@ -34,3 +34,25 @@ describe("serialization", () => {
     expect(collectFontFamilies(runtime)).toEqual(["Poppins"]);
   });
 });
+describe("assets and templates in documents", () => {
+  const svgAsset = { type: "Image", id: "s", src: "http://old:8000/api/v1/files/" + "a".repeat(32) + ".svg", assetPath: "/api/v1/files/" + "a".repeat(32) + ".svg", width: 100, height: 60 };
+
+  it("stores an inserted SVG/PNG asset by its library path so it survives host changes and reopen", () => {
+    const stored = toStoredJson({ objects: [svgAsset] });
+    expect(stored.objects[0]!.src).toBe(svgAsset.assetPath);
+    const reopened = fromStoredJson(JSON.parse(JSON.stringify(stored)), resolve); // simulate save -> API -> reload
+    expect(reopened.objects[0]).toMatchObject({ src: `http://api.test${svgAsset.assetPath}`, assetPath: svgAsset.assetPath, crossOrigin: "anonymous" });
+  });
+
+  it("loads template documents (no images) unchanged, ready for the editor", () => {
+    const template = { version: "6.9.1", objects: [{ type: "Rect", id: "r", left: 0, top: 0, width: 10, height: 10, fill: "#fff" }, { type: "Textbox", id: "t", text: "Hi", fontFamily: "Poppins" }] };
+    expect(fromStoredJson(template, resolve)).toEqual(template);
+    expect(collectFontFamilies(template)).toEqual(["Poppins"]); // fonts are preloaded before the first render
+  });
+
+  it("is idempotent: re-saving a reopened design doesn't change image references", () => {
+    const once = toStoredJson(fromStoredJson(toStoredJson({ objects: [svgAsset] }), resolve));
+    const twice = toStoredJson(fromStoredJson(once, resolve));
+    expect(twice).toEqual(once);
+  });
+});

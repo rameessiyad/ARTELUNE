@@ -54,14 +54,76 @@ export interface ProjectList {
   items: Project[];
   total: number;
 }
+export type AssetFileType = "png" | "jpg" | "webp" | "svg";
+export type AssetSort = "newest" | "oldest" | "name" | "size";
+
 export interface Asset {
   id: string;
   workspace_id: string;
-  filename: string;
-  content_type: string;
-  size_bytes: number;
-  url: string;
+  folder_id: string | null;
+  name: string;
+  original_filename: string;
+  file_type: AssetFileType | "gif"; // "gif" only exists for pre-Phase-4 uploads
+  mime_type: string;
+  file_size: number;
+  asset_url: string;
+  width: number | null;
+  height: number | null;
+  is_favorite: boolean;
+  uploaded_by: string;
   created_at: string;
+  updated_at: string;
+}
+
+export interface AssetList {
+  items: Asset[];
+  total: number;
+}
+
+export interface AssetFolder {
+  id: string;
+  workspace_id: string;
+  name: string;
+  parent_folder_id: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  asset_count: number;
+}
+
+export type TemplateCategory =
+  | "social_post" | "instagram_story" | "youtube_thumbnail" | "poster" | "presentation"
+  | "logo" | "business_card" | "banner" | "invitation" | "custom";
+export type TemplateSort = "newest" | "oldest" | "name" | "popular";
+
+export interface Template {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  category: TemplateCategory;
+  category_label: string;
+  thumbnail_url: string | null;
+  canvas_width: number;
+  canvas_height: number;
+  is_favorite: boolean;
+  created_at: string;
+}
+
+export interface TemplateList {
+  items: Template[];
+  total: number;
+}
+
+export interface TemplateCategoryInfo {
+  category: TemplateCategory;
+  label: string;
+  count: number;
+}
+
+export interface TemplateUseResult {
+  project: Project;
+  design: DesignDocument;
 }
 
 /** Fabric.js serialization; images are referenced by URL, never embedded. */

@@ -24,7 +24,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6">
       <Button variant="ghost" icon aria-label="Open menu" className="lg:hidden" onClick={onOpenMenu}>
         <Menu className="h-5 w-5" />
       </Button>
@@ -37,7 +37,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <input
           type="search"
           placeholder="Search designs, templates, assets…"
-          className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="h-9 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </label>
 

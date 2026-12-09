@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.cookies import verify_csrf
-from app.api.v1.endpoints import assets, auth, designs, files, health, projects, workspaces
+from app.api.v1.endpoints import assets, auth, designs, files, health, projects, templates, workspaces
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -14,4 +14,5 @@ protected.include_router(workspaces.router)
 protected.include_router(assets.router)
 protected.include_router(projects.router)
 protected.include_router(designs.router)
+protected.include_router(templates.router)
 api_router.include_router(protected)

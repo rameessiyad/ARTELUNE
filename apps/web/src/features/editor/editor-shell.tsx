@@ -126,7 +126,7 @@ export function EditorShell({ project, doc }: { project: Project; doc: DesignDoc
         <AnimatePresence>
           {!desktop && ctx && propsOpen && (
             <>
-              <motion.div className="fixed inset-0 z-40 bg-dark/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPropsOpen(false)} />
+              <motion.div className="fixed inset-0 z-40 bg-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPropsOpen(false)} />
               <motion.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={transitions.base} className="fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] border-l border-border bg-surface shadow-pop">
                 <PropertiesPanel />
               </motion.aside>

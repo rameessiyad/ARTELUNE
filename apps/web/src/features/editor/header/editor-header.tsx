@@ -34,7 +34,7 @@ export function EditorHeader({ onToggleProperties, showPropertiesToggle }: { onT
   }
 
   return (
-    <header className="z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-border bg-surface px-2 sm:gap-2 sm:px-3">
+    <header className="z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-border bg-sidebar px-2 sm:gap-2 sm:px-3">
       <Tooltip label="Back to designs">
         <Button variant="ghost" size="sm" icon aria-label="Back to designs" onClick={goBack} loading={leaving}><ArrowLeft className="h-4 w-4" /></Button>
       </Tooltip>

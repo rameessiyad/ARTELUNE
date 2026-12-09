@@ -7,66 +7,81 @@
    Semantic variables swap per theme; components only use semantic utilities
    (bg-surface, text-muted, border-border ...). The dark palette is hand-tuned
    (not an inversion): lifted primary, tinted "soft" fills, deeper shadows. */
+/* Both themes share one hue family (violet / electric blue / mint); only value and depth change.
+   Dark is a deep navy-black with distinct elevation steps; neon is reserved for primary actions,
+   selection and focus so the UI stays calm. */
 :root {
-  --background: #f7f8fc;
+  --background: #f6f7fb;
+  --sidebar: #ffffff;
   --surface: #ffffff;
   --elevated: #ffffff;
-  --border: #e6e8f2;
+  --border: #e3e6f0;
   --foreground: #11152b;
-  --muted: #59647b;
-  --hover: #f1f2f9;
-  --workspace: #e8eaf3;
+  --muted: #5a657c;
+  --hover: #f0f1f8;
+  --workspace: #e7e9f3;
 
-  --primary: #7565f5;
-  --primary-hover: #6455e6;
+  --primary: #7a4ff0;
+  --primary-2: #6d5cf2; /* gradient partner for primary actions */
+  --primary-hover: #6a40e0;
   --primary-foreground: #ffffff;
-  --primary-soft: #efedff;
-  --secondary: #35bdeb;
-  --secondary-soft: #e6f7fd;
-  --accent: #26c99a;
-  --accent-soft: #e4f8f1;
+  --primary-soft: #efeaff;
+  --secondary: #0aa8d6;
+  --secondary-soft: #e3f6fc;
+  --accent: #14b88a;
+  --accent-soft: #e2f7f0;
+  --selected: var(--primary);
+  --selected-soft: var(--primary-soft);
+  --ring: var(--primary);
   --danger: #d93a40;
   --danger-soft: #fdecec;
+  --scrim: rgb(17 21 43 / 0.45);
 
   --skeleton: #eceef7;
   --skeleton-shine: rgb(255 255 255 / 0.6);
   --sh-card: 0 1px 2px rgb(17 21 43 / 0.04), 0 1px 3px rgb(17 21 43 / 0.03);
-  --sh-hover: 0 8px 24px -8px rgb(17 21 43 / 0.14), 0 2px 6px rgb(17 21 43 / 0.04);
-  --sh-pop: 0 12px 32px -8px rgb(17 21 43 / 0.18), 0 2px 8px rgb(17 21 43 / 0.06);
-  --sh-glow: 0 6px 18px -6px rgb(117 101 245 / 0.55);
+  --sh-hover: 0 10px 28px -10px rgb(17 21 43 / 0.16), 0 2px 6px rgb(17 21 43 / 0.05);
+  --sh-pop: 0 14px 36px -8px rgb(17 21 43 / 0.2), 0 2px 8px rgb(17 21 43 / 0.06);
+  --sh-glow: 0 8px 20px -8px rgb(122 79 240 / 0.6);
   --sh-select: 0 0 0 1px var(--primary);
   color-scheme: light;
 }
 
 .dark {
-  --background: #090d1b;
-  --surface: #10172a;
-  --elevated: #19243b;
-  --border: #34415c;
-  --foreground: #f4f6ff;
-  --muted: #a6b2ca;
-  --hover: #222f49;
-  --workspace: #060913;
+  --background: #050711;
+  --sidebar: #090d1b;
+  --surface: #101629;
+  --elevated: #171f35;
+  --border: #283550;
+  --foreground: #f5f6ff;
+  --muted: #929db8;
+  --hover: #202b45;
+  --workspace: #03040b;
 
-  --primary: #9b83ff;
-  --primary-hover: #ac98ff;
-  --primary-foreground: #090d1b; /* dark text on the neon violet keeps strong contrast */
-  --primary-soft: rgb(155 131 255 / 0.16);
-  --secondary: #38cfff;
-  --secondary-soft: rgb(56 207 255 / 0.14);
-  --accent: #38ddb0;
-  --accent-soft: rgb(56 221 176 / 0.14);
+  --primary: #9b6dff;
+  --primary-2: #7f7bff;
+  --primary-hover: #ae86ff;
+  --primary-foreground: #050711; /* dark text on the neon violet keeps AA contrast */
+  --primary-soft: rgb(155 109 255 / 0.16);
+  --secondary: #00cfff;
+  --secondary-soft: rgb(0 207 255 / 0.13);
+  --accent: #35e6b5;
+  --accent-soft: rgb(53 230 181 / 0.13);
+  --selected: #00cfff; /* electric blue marks selected controls */
+  --selected-soft: rgb(0 207 255 / 0.12);
+  --ring: #00cfff;
   --danger: #ff7a7f;
   --danger-soft: rgb(255 122 127 / 0.14);
+  --scrim: rgb(2 3 10 / 0.72);
 
-  --skeleton: #19243b;
-  --skeleton-shine: rgb(255 255 255 / 0.07);
-  --sh-card: 0 1px 2px rgb(0 0 0 / 0.35);
-  --sh-hover: 0 10px 28px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
-  --sh-pop: 0 16px 40px -8px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
+  --skeleton: #171f35;
+  --skeleton-shine: rgb(255 255 255 / 0.06);
+  --sh-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sh-hover: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.35);
+  --sh-pop: 0 20px 48px -8px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
   /* Neon is reserved for primary actions, selection and focus. */
-  --sh-glow: 0 0 0 1px rgb(155 131 255 / 0.45), 0 6px 22px -6px rgb(155 131 255 / 0.6);
-  --sh-select: 0 0 0 1px var(--primary), 0 0 18px -4px rgb(155 131 255 / 0.55);
+  --sh-glow: 0 0 0 1px rgb(155 109 255 / 0.5), 0 6px 24px -6px rgb(155 109 255 / 0.65);
+  --sh-select: 0 0 0 1px var(--selected), 0 0 16px -4px rgb(0 207 255 / 0.55);
   color-scheme: dark;
 }
 
@@ -74,6 +89,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
   --color-border: var(--border);
@@ -89,9 +105,13 @@
   --color-secondary-soft: var(--secondary-soft);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-selected: var(--selected);
+  --color-selected-soft: var(--selected-soft);
+  --color-ring: var(--ring);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --color-dark: #11152b; /* static: modal/drawer scrims */
+  --color-scrim: var(--scrim);
+  --color-dark: #11152b; /* static: always-dark surfaces */
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -112,9 +132,12 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .dark :focus-visible { box-shadow: 0 0 0 4px rgb(0 207 255 / 0.18); }
   button { cursor: pointer; }
   ::selection { background: var(--primary-soft); }
+  /* Slim, quiet scrollbars that suit both themes. */
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 }
 
 /* Applied to <html> for ~300ms while the theme changes, so colors fade
@@ -133,4 +156,33 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after { animation: none; }
   .theme-transitioning, .theme-transitioning * { transition: none !important; }
+}
+
+/* ---- Shared component utilities --------------------------------------------- */
+/* Primary action: soft violet gradient that drifts on hover, with the (restrained) neon glow. */
+.btn-primary {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 55%, var(--primary) 100%);
+  background-size: 200% 100%; background-position: 0% 0;
+  transition: background-position 0.5s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) { background-position: 100% 0; box-shadow: var(--sh-glow); filter: brightness(1.05); }
+
+/* Small luminous dot / bar used for active indicators. */
+.glow-dot { box-shadow: 0 0 10px 1px var(--selected); }
+
+/* Thin gradient hairline for hero surfaces (used sparingly). */
+.hairline-gradient { position: relative; }
+.hairline-gradient::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgb(155 109 255 / 0.55), transparent 40%, rgb(0 207 255 / 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.dark .hairline-gradient::before { opacity: 1; }
+:root:not(.dark) .hairline-gradient::before { opacity: 0.35; }
+
+/* Checkerboard behind transparent images so PNG/SVG edges are visible. */
+.checker {
+  background-color: var(--surface);
+  background-image: linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%), linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
+  background-size: 16px 16px; background-position: 0 0, 8px 8px;
 }

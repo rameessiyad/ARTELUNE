@@ -11,10 +11,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground shadow-card hover:bg-primary-hover hover:shadow-glow",
-        secondary: "border border-border bg-surface text-foreground shadow-card hover:bg-hover",
+        primary: "btn-primary bg-primary text-primary-foreground shadow-card",
+        secondary: "border border-border bg-surface text-foreground shadow-card hover:border-primary/40 hover:bg-hover",
         ghost: "text-muted hover:bg-hover hover:text-foreground",
-        danger: "bg-danger text-primary-foreground shadow-card hover:opacity-90",
+        danger: "bg-danger text-dark shadow-card hover:brightness-110",
       },
       size: { sm: "h-8 px-3", md: "h-9 px-4", lg: "h-10 px-5" },
       icon: { true: "w-9 px-0", false: "" },
@@ -37,7 +37,7 @@ export function Button({ className, variant, size, icon, loading, disabled, chil
       className={cn(buttonVariants({ variant, size, icon }), className)}
       {...props}
     >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+      {loading && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}
       {children}
     </motion.button>
   );

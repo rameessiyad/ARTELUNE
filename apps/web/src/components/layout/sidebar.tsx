@@ -22,14 +22,17 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
       aria-current={active ? "page" : undefined}
       className={cn(
         "group relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-        active ? "text-primary" : "text-muted hover:bg-hover hover:text-foreground",
+        active ? "text-foreground" : "text-muted hover:bg-hover hover:text-foreground",
         collapsed && "justify-center px-0",
       )}
     >
       {active && (
-        <motion.span layoutId="nav-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-primary-soft dark:shadow-select" />
+        <>
+          <motion.span layoutId="nav-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-primary-soft" />
+          <motion.span layoutId="nav-indicator" transition={transitions.base} className="glow-dot absolute -left-3 top-2.5 h-5 w-[3px] rounded-r-full bg-selected" />
+        </>
       )}
-      <Icon className="relative h-[18px] w-[18px] shrink-0" strokeWidth={active ? 2.1 : 1.8} />
+      <Icon className={cn("relative h-[18px] w-[18px] shrink-0 transition-colors", active ? "text-primary" : "group-hover:text-primary")} strokeWidth={active ? 2.1 : 1.8} />
       {!collapsed && <span className="relative truncate">{item.label}</span>}
     </Link>
   );
@@ -81,7 +84,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
         initial={false}
         animate={{ width: collapsed ? 72 : 248 }}
         transition={transitions.base}
-        className="sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-border bg-surface lg:block"
+        className="sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-border bg-sidebar lg:block"
       >
         <SidebarContent collapsed={collapsed} onToggle={onToggleCollapsed} />
       </motion.aside>
@@ -89,13 +92,13 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-dark/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCloseMobile} />
+            <motion.div className="absolute inset-0 bg-scrim backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCloseMobile} />
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={transitions.base}
-              className="absolute inset-y-0 left-0 w-[260px] bg-surface shadow-pop"
+              className="absolute inset-y-0 left-0 w-[260px] bg-sidebar shadow-pop"
             >
               <SidebarContent collapsed={false} onNavigate={onCloseMobile} onClose={onCloseMobile} />
             </motion.aside>
