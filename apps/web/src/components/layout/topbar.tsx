@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, ChevronDown, CircleHelp, LogOut, Menu, Plus, Search, Settings } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Plus, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/dropdown";
 import { ThemeSelector } from "@/components/ui/theme-selector";
@@ -17,6 +18,14 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { user, logout } = useAuth();
   const { createProject } = useProjectActions();
   const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  /** Global search: opens My Designs filtered by the query. */
+  function search(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (q) router.push(`/designs?q=${encodeURIComponent(q)}`);
+  }
 
   async function signOut() {
     await logout();
@@ -24,45 +33,29 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6">
+    <header className="glass sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 sm:px-6">
       <Button variant="ghost" icon aria-label="Open menu" className="lg:hidden" onClick={onOpenMenu}>
         <Menu className="h-5 w-5" />
       </Button>
 
       <WorkspaceSwitcher />
 
-      <label className="relative ml-1 hidden max-w-md flex-1 md:block">
+      <form role="search" onSubmit={search} className="relative ml-1 hidden max-w-md flex-1 md:block"><label className="block">
         <span className="sr-only">Search</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
           type="search"
-          placeholder="Search designs, templates, assets…"
+          value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your designs…"
           className="h-9 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
-      </label>
+      </label></form>
 
       <div className="ml-auto flex items-center gap-2">
-        <Dropdown
-          className="w-80"
-          renderTrigger={({ toggle, open }) => (
-            <Button variant="ghost" icon aria-label="Notifications" aria-expanded={open} onClick={toggle}>
-              <Bell className="h-[18px] w-[18px]" />
-            </Button>
-          )}
-        >
-          <div className="px-3 py-2 text-sm font-semibold">Notifications</div>
-          <div className="flex flex-col items-center gap-1 px-4 pb-6 pt-4 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent"><Bell className="h-4 w-4" /></span>
-            <p className="mt-2 text-sm font-medium">You&apos;re all caught up</p>
-            <p className="text-xs text-muted">New activity will show up here.</p>
-          </div>
-        </Dropdown>
-
         <Dropdown
           className="w-64"
           renderTrigger={({ toggle, open }) => (
             <button onClick={toggle} aria-expanded={open} aria-label="User menu" className="flex items-center gap-2 rounded-md p-1 pr-2 transition-colors hover:bg-hover">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{initials(user?.full_name ?? "")}</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-2 text-xs font-semibold text-primary-foreground">{initials(user?.full_name ?? "")}</span>
               <ChevronDown className="hidden h-3.5 w-3.5 text-muted sm:block" />
             </button>
           )}
@@ -79,7 +72,6 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
               </div>
               <div className="pt-1.5">
                 <Link href="/settings" onClick={close} className={menuItem}><Settings className="h-4 w-4 text-muted" /> Settings</Link>
-                <button onClick={close} className={menuItem}><CircleHelp className="h-4 w-4 text-muted" /> Help &amp; support</button>
                 <button onClick={signOut} className={menuItem}><LogOut className="h-4 w-4 text-muted" /> Sign out</button>
               </div>
             </>

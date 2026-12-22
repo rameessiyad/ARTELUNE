@@ -44,7 +44,7 @@ export function Dropdown({ renderTrigger, children, align = "right", className }
             exit="exit"
             style={{ transformOrigin: align === "right" ? "top right" : "top left" }}
             className={cn(
-              "absolute z-50 mt-2 min-w-56 rounded-lg border border-border bg-elevated p-1.5 shadow-pop",
+              "glass absolute z-50 mt-2 min-w-56 rounded-lg border bg-elevated/90 p-1.5 shadow-pop",
               align === "right" ? "right-0" : "left-0",
               className,
             )}

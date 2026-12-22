@@ -10,7 +10,16 @@
 /* Both themes share one hue family (violet / electric blue / mint); only value and depth change.
    Dark is a deep navy-black with distinct elevation steps; neon is reserved for primary actions,
    selection and focus so the UI stays calm. */
+/* ---- Accent system ----------------------------------------------------------
+   Every accent-dependent token derives from two colours: --a1 (primary) and --a2 (its gradient
+   partner). Presets set them per mode; "custom" derives them from --custom-accent. Switching
+   `data-accent` on <html> re-themes the whole app, editor included. */
 :root {
+  --a1: #7a4ff0; --a2: #0aa8d6; --a-fg: #ffffff;
+  --g1: var(--a1); --g2: var(--a2); --g3: color-mix(in oklab, var(--a1) 50%, var(--a2));
+  --bd: 13%; /* ambient backdrop strength */
+  --accent-mix: #000;
+
   --background: #f6f7fb;
   --sidebar: #ffffff;
   --surface: #ffffff;
@@ -21,18 +30,18 @@
   --hover: #f0f1f8;
   --workspace: #e7e9f3;
 
-  --primary: #7a4ff0;
-  --primary-2: #6d5cf2; /* gradient partner for primary actions */
-  --primary-hover: #6a40e0;
-  --primary-foreground: #ffffff;
-  --primary-soft: #efeaff;
-  --secondary: #0aa8d6;
-  --secondary-soft: #e3f6fc;
+  --primary: var(--a1);
+  --primary-2: color-mix(in oklab, var(--a1) 78%, var(--a2));
+  --primary-hover: color-mix(in oklab, var(--a1) 86%, var(--accent-mix));
+  --primary-foreground: var(--a-fg);
+  --primary-soft: color-mix(in srgb, var(--a1) 12%, transparent);
+  --secondary: var(--a2);
+  --secondary-soft: color-mix(in srgb, var(--a2) 13%, transparent);
   --accent: #14b88a;
   --accent-soft: #e2f7f0;
-  --selected: var(--primary);
+  --selected: var(--a1);
   --selected-soft: var(--primary-soft);
-  --ring: var(--primary);
+  --ring: var(--a1);
   --danger: #d93a40;
   --danger-soft: #fdecec;
   --scrim: rgb(17 21 43 / 0.45);
@@ -42,12 +51,15 @@
   --sh-card: 0 1px 2px rgb(17 21 43 / 0.04), 0 1px 3px rgb(17 21 43 / 0.03);
   --sh-hover: 0 10px 28px -10px rgb(17 21 43 / 0.16), 0 2px 6px rgb(17 21 43 / 0.05);
   --sh-pop: 0 14px 36px -8px rgb(17 21 43 / 0.2), 0 2px 8px rgb(17 21 43 / 0.06);
-  --sh-glow: 0 8px 20px -8px rgb(122 79 240 / 0.6);
-  --sh-select: 0 0 0 1px var(--primary);
+  --sh-glow: 0 8px 20px -8px color-mix(in srgb, var(--a1) 60%, transparent);
+  --sh-select: 0 0 0 1px var(--selected);
   color-scheme: light;
 }
 
 .dark {
+  --a1: #9b6dff; --a2: #00cfff; --a-fg: #050711;
+  --bd: 17%;
+  --accent-mix: #fff;
   --background: #050711;
   --sidebar: #090d1b;
   --surface: #101629;
@@ -58,18 +70,13 @@
   --hover: #202b45;
   --workspace: #03040b;
 
-  --primary: #9b6dff;
-  --primary-2: #7f7bff;
-  --primary-hover: #ae86ff;
-  --primary-foreground: #050711; /* dark text on the neon violet keeps AA contrast */
-  --primary-soft: rgb(155 109 255 / 0.16);
-  --secondary: #00cfff;
-  --secondary-soft: rgb(0 207 255 / 0.13);
+  --primary-soft: color-mix(in srgb, var(--a1) 16%, transparent);
+  --secondary-soft: color-mix(in srgb, var(--a2) 13%, transparent);
+  --selected: var(--a2); /* the partner hue marks selected controls on dark */
+  --selected-soft: color-mix(in srgb, var(--a2) 12%, transparent);
+  --ring: var(--a2);
   --accent: #35e6b5;
   --accent-soft: rgb(53 230 181 / 0.13);
-  --selected: #00cfff; /* electric blue marks selected controls */
-  --selected-soft: rgb(0 207 255 / 0.12);
-  --ring: #00cfff;
   --danger: #ff7a7f;
   --danger-soft: rgb(255 122 127 / 0.14);
   --scrim: rgb(2 3 10 / 0.72);
@@ -79,14 +86,49 @@
   --sh-card: 0 1px 2px rgb(0 0 0 / 0.4);
   --sh-hover: 0 14px 32px -10px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.35);
   --sh-pop: 0 20px 48px -8px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4);
-  /* Neon is reserved for primary actions, selection and focus. */
-  --sh-glow: 0 0 0 1px rgb(155 109 255 / 0.5), 0 6px 24px -6px rgb(155 109 255 / 0.65);
-  --sh-select: 0 0 0 1px var(--selected), 0 0 16px -4px rgb(0 207 255 / 0.55);
+  /* The glow is reserved for primary actions, selection and focus. */
+  --sh-glow: 0 0 0 1px color-mix(in srgb, var(--a1) 50%, transparent), 0 6px 24px -6px color-mix(in srgb, var(--a1) 65%, transparent);
+  --sh-select: 0 0 0 1px var(--selected), 0 0 16px -4px color-mix(in srgb, var(--a2) 55%, transparent);
   color-scheme: dark;
 }
 
+/* Accent presets: [light] / [dark]. Light values are deep enough for white text (AA); dark values are
+   luminous and take dark text. */
+:root[data-accent="violet"] { --a1: #7a4ff0; --a2: #0aa8d6; }
+:root.dark[data-accent="violet"] { --a1: #9b6dff; --a2: #00cfff; --a-fg: #050711; }
+:root[data-accent="indigo"] { --a1: #4f5bd5; --a2: #2f9bea; }
+:root.dark[data-accent="indigo"] { --a1: #8190ff; --a2: #5cc0ff; --a-fg: #050711; }
+:root[data-accent="cyan"] { --a1: #0e7490; --a2: #6366f1; }
+:root.dark[data-accent="cyan"] { --a1: #22d3ee; --a2: #8b8dff; --a-fg: #04121a; }
+:root[data-accent="emerald"] { --a1: #047857; --a2: #0284c7; }
+:root.dark[data-accent="emerald"] { --a1: #34d399; --a2: #38bdf8; --a-fg: #03140d; }
+:root[data-accent="orange"] { --a1: #c2410c; --a2: #be123c; }
+:root.dark[data-accent="orange"] { --a1: #fb923c; --a2: #fb7185; --a-fg: #1a0b02; }
+:root[data-accent="rose"] { --a1: #e11d48; --a2: #d97706; }
+:root.dark[data-accent="rose"] { --a1: #fb7185; --a2: #fbbf24; --a-fg: #1a0409; }
+
+/* Custom accent: one picked colour; the partner is a hue shift, the foreground is black/white by lightness. */
+:root[data-accent="custom"] {
+  --a1: var(--custom-accent, #7a4ff0);
+  --a2: oklch(from var(--a1) l c calc(h + 55));
+  --a-fg: oklch(from var(--a1) clamp(0, (0.7 - l) * 1000, 1) 0 0);
+}
+:root.dark[data-accent="custom"] {
+  --a1: color-mix(in oklab, var(--custom-accent, #9b6dff) 72%, white);
+  --a2: oklch(from var(--a1) l c calc(h + 55));
+}
+
+/* Gradient presets drive the ambient backdrop and the dashboard hero. Default: follow the accent. */
+:root[data-gradient="aurora"] { --g1: #7c5cff; --g2: #22d3ee; --g3: #34d399; }
+:root[data-gradient="sunset"] { --g1: #f97316; --g2: #e11d48; --g3: #a855f7; }
+:root[data-gradient="ocean"] { --g1: #2563eb; --g2: #06b6d4; --g3: #6366f1; }
+:root[data-gradient="meadow"] { --g1: #10b981; --g2: #84cc16; --g3: #0ea5e9; }
+:root[data-gradient="ember"] { --g1: #ef4444; --g2: #f59e0b; --g3: #ec4899; }
+:root[data-gradient="midnight"] { --g1: #4338ca; --g2: #7c3aed; --g3: #0ea5e9; }
+
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-sidebar: var(--sidebar);
@@ -133,7 +175,7 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-  .dark :focus-visible { box-shadow: 0 0 0 4px rgb(0 207 255 / 0.18); }
+  .dark :focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--a2) 20%, transparent); }
   button { cursor: pointer; }
   ::selection { background: var(--primary-soft); }
   /* Slim, quiet scrollbars that suit both themes. */
@@ -174,7 +216,7 @@
 .hairline-gradient { position: relative; }
 .hairline-gradient::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(135deg, rgb(155 109 255 / 0.55), transparent 40%, rgb(0 207 255 / 0.35));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 55%, transparent), transparent 40%, color-mix(in srgb, var(--a2) 35%, transparent));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .dark .hairline-gradient::before { opacity: 1; }
@@ -185,4 +227,41 @@
   background-color: var(--surface);
   background-image: linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%), linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
   background-size: 16px 16px; background-position: 0 0, 8px 8px;
+}
+
+/* ---- Atmosphere & glass ---------------------------------------------------- */
+/* Soft colour wash behind the app, from the gradient preset. Fixed, paint-only (no layout cost). */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(52rem 34rem at 88% -8%, color-mix(in srgb, var(--g1) var(--bd), transparent), transparent 62%),
+    radial-gradient(44rem 30rem at -8% 18%, color-mix(in srgb, var(--g2) calc(var(--bd) * 0.8), transparent), transparent 62%),
+    radial-gradient(40rem 28rem at 62% 112%, color-mix(in srgb, var(--g3) calc(var(--bd) * 0.7), transparent), transparent 62%);
+}
+:root[data-backdrop="off"] body::before { display: none; }
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
+}
+
+/* Brand gradient text for hero accents. */
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--g1), var(--g2) 60%, var(--g3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Hero surface: always a deep base (so white text is readable in either mode) lit by the gradient preset. */
+.hero-surface {
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--g1) 62%, transparent), transparent 70%),
+    radial-gradient(55% 110% at 0% 100%, color-mix(in srgb, var(--g2) 48%, transparent), transparent 70%),
+    radial-gradient(40% 80% at 55% 120%, color-mix(in srgb, var(--g3) 40%, transparent), transparent 70%),
+    #0c1022;
+}
+
+/* "Reduce motion" setting (in addition to the OS preference): stop CSS animation too. */
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
 }

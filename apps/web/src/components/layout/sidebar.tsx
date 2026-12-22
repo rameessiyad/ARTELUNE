@@ -6,7 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
-import { primaryNav, secondaryNav, type NavItem } from "@/config/navigation";
+import { navGroups, secondaryNav, type NavItem } from "@/config/navigation";
+import { useHealth } from "@/hooks/use-health";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -28,13 +29,27 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
     >
       {active && (
         <>
-          <motion.span layoutId="nav-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-primary-soft" />
+          <motion.span layoutId="nav-active" transition={transitions.base} className="absolute inset-0 rounded-md bg-gradient-to-r from-primary-soft to-transparent" />
           <motion.span layoutId="nav-indicator" transition={transitions.base} className="glow-dot absolute -left-3 top-2.5 h-5 w-[3px] rounded-r-full bg-selected" />
         </>
       )}
       <Icon className={cn("relative h-[18px] w-[18px] shrink-0 transition-colors", active ? "text-primary" : "group-hover:text-primary")} strokeWidth={active ? 2.1 : 1.8} />
       {!collapsed && <span className="relative truncate">{item.label}</span>}
+      {!collapsed && item.soon && <span className="relative ml-auto rounded-full bg-hover px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Soon</span>}
     </Link>
+  );
+}
+
+/** Compact API health indicator (moved here from the dashboard). */
+function ApiStatus() {
+  const { state } = useHealth();
+  const ok = state.status === "success";
+  const bad = state.status === "error";
+  return (
+    <p className="mb-2 flex items-center gap-2 px-3 text-xs text-muted" aria-live="polite">
+      <span className={cn("h-2 w-2 rounded-full", ok ? "bg-accent" : bad ? "bg-danger" : "animate-pulse bg-secondary")} />
+      {ok ? "All systems normal" : bad ? "API unreachable" : "Checking connection…"}
+    </p>
   );
 }
 
@@ -49,17 +64,22 @@ function SidebarContent({ collapsed, onNavigate, onToggle, onClose }: { collapse
           </Button>
         )}
       </div>
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main">
-        {primaryNav.map((item) => (
-          <NavLink key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3" aria-label="Main">
+        {navGroups.map((group, i) => (
+          <div key={group.label ?? i} className={cn(i > 0 && "mt-3")}>
+            {group.label && (collapsed ? <div className="mx-3 mb-2 h-px bg-border" /> : <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted/80">{group.label}</p>)}
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => <NavLink key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
+            </div>
+          </div>
         ))}
-        <div className="my-2 h-px bg-border" />
+        <div className="my-3 h-px bg-border" />
         {secondaryNav.map((item) => (
           <NavLink key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
         ))}
       </nav>
       <div className={cn("shrink-0 border-t border-border p-3", collapsed && "flex justify-center")}>
-        {!collapsed && <p className="mb-2 px-3 text-xs text-muted">Create without limits.</p>}
+        {!collapsed && <ApiStatus />}
         {onToggle && (
           <Button variant="ghost" size={collapsed ? "md" : "sm"} icon={collapsed} onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={cn(!collapsed && "w-full justify-start px-3")}>
             {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <><PanelLeftClose className="h-[18px] w-[18px]" /> Collapse</>}

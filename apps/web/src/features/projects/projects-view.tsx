@@ -1,7 +1,8 @@
 "use client";
 
 import { FolderOpen, Plus, Search, SearchX, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PROJECT_TYPES } from "@/config/project-types";
@@ -17,7 +18,10 @@ import { useProjects } from "./use-projects";
 export function ProjectsView() {
   const { current } = useWorkspace();
   const { createProject } = useProjectActions();
-  const [search, setSearch] = useState("");
+  const params = useSearchParams();
+  const urlQuery = params.get("q") ?? "";
+  const [search, setSearch] = useState(urlQuery);
+  useEffect(() => setSearch(urlQuery), [urlQuery]); // the topbar search navigates here with ?q=
   const [type, setType] = useState<ProjectType | "all">("all");
   const q = useDebouncedValue(search.trim(), 300);
   const { state, retry } = useProjects({ workspaceId: current?.id, type, q, limit: 100 });

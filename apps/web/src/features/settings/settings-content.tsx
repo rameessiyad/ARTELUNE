@@ -2,7 +2,7 @@
 
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { Card } from "@/components/ui/card";
-import { ThemeSelector } from "@/components/ui/theme-selector";
+import { AppearanceSettings } from "@/features/appearance/appearance-settings";
 import { useAuth } from "@/features/auth/auth-context";
 import { MembersCard, WorkspaceDetailsCard } from "@/features/workspace/workspace-settings";
 
@@ -12,13 +12,7 @@ export function SettingsContent() {
     <Stagger className="max-w-3xl space-y-5">
       <StaggerItem><WorkspaceDetailsCard /></StaggerItem>
       <StaggerItem><MembersCard /></StaggerItem>
-      <StaggerItem>
-        <Card className="p-6">
-          <h2 className="text-base font-semibold">Appearance</h2>
-          <p className="mt-0.5 text-sm text-muted">Choose a theme, or follow your system setting.</p>
-          <ThemeSelector className="mt-4 max-w-sm" />
-        </Card>
-      </StaggerItem>
+      <StaggerItem><AppearanceSettings /></StaggerItem>
       <StaggerItem>
         <Card className="p-6">
           <h2 className="text-base font-semibold">Account</h2>
