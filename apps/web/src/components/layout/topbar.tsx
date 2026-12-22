@@ -3,7 +3,7 @@
 import { ChevronDown, LogOut, Menu, Plus, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dropdown } from "@/components/ui/dropdown";
 import { ThemeSelector } from "@/components/ui/theme-selector";
@@ -19,6 +19,19 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { createProject } = useProjectActions();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // "/" jumps to search (unless you're already typing somewhere).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable))) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   /** Global search: opens My Designs filtered by the query. */
   function search(e: React.FormEvent) {
@@ -44,10 +57,12 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <span className="sr-only">Search</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
+          ref={searchRef}
           type="search"
           value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your designs…"
           className="h-9 w-full rounded-md border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted/80 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
+      <kbd aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-background px-1.5 text-[10px] font-medium text-muted lg:block">/</kbd>
       </label></form>
 
       <div className="ml-auto flex items-center gap-2">
@@ -78,7 +93,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           )}
         </Dropdown>
 
-        <Button onClick={() => createProject()} className="ml-1">
+        <Button onClick={() => createProject()} className="ml-1 lg:hidden">
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">Create New Design</span>
           <span className="sm:hidden">New</span>

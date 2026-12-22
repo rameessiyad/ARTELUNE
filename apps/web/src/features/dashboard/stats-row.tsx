@@ -12,14 +12,15 @@ import type { Project } from "@/types/api";
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 
-function Stat({ label, value, hint, icon: Icon }: { label: string; value: string | number | null; hint: string; icon: LucideIcon }) {
+function Stat({ label, value, hint, icon: Icon, tone }: { label: string; value: string | number | null; hint: string; icon: LucideIcon; tone: string }) {
   return (
-    <Card className="h-full p-5">
-      <div className="flex items-center justify-between">
+    <Card className="relative h-full overflow-hidden p-5">
+      <span aria-hidden className={`pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br opacity-[0.13] blur-2xl ${tone}`} />
+      <div className="relative flex items-center justify-between">
         <p className="text-sm text-muted">{label}</p>
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-soft text-primary"><Icon className="h-4 w-4" /></span>
+        <span className={`flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-card ${tone}`}><Icon className="h-4 w-4" /></span>
       </div>
-      {value === null ? <Skeleton className="mt-3 h-8 w-16" /> : <p className="font-display mt-3 text-3xl font-semibold tracking-tight">{value}</p>}
+      {value === null ? <Skeleton className="mt-3 h-8 w-16" /> : <p className="font-display relative mt-3 text-3xl font-semibold">{value}</p>}
       <p className="mt-1 truncate text-xs text-muted">{hint}</p>
     </Card>
   );
@@ -47,10 +48,10 @@ export function StatsRow({ projects, total }: { projects: Project[] | null; tota
 
   return (
     <Stagger delay={0.1} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <StaggerItem><Stat icon={FolderKanban} label="Designs" value={total} hint={current ? `in ${current.name}` : ""} /></StaggerItem>
-      <StaggerItem><Stat icon={CalendarClock} label="Active this week" value={updatedThisWeek} hint="Edited in the last 7 days" /></StaggerItem>
-      <StaggerItem><Stat icon={Images} label="Assets" value={assets} hint="In your library" /></StaggerItem>
-      <StaggerItem><Stat icon={Users} label="Team" value={members?.length ?? null} hint="With workspace access" /></StaggerItem>
+      <StaggerItem><Stat tone="from-violet-500 to-indigo-500" icon={FolderKanban} label="Designs" value={total} hint={current ? `in ${current.name}` : ""} /></StaggerItem>
+      <StaggerItem><Stat tone="from-sky-500 to-cyan-500" icon={CalendarClock} label="Active this week" value={updatedThisWeek} hint="Edited in the last 7 days" /></StaggerItem>
+      <StaggerItem><Stat tone="from-emerald-500 to-teal-500" icon={Images} label="Assets" value={assets} hint="In your library" /></StaggerItem>
+      <StaggerItem><Stat tone="from-orange-500 to-rose-500" icon={Users} label="Team" value={members?.length ?? null} hint="With workspace access" /></StaggerItem>
     </Stagger>
   );
 }

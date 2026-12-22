@@ -33,7 +33,7 @@ export function ProjectsView() {
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter by category">
           {[{ value: "all" as const, label: "All" }, ...PROJECT_TYPES].map((t) => (
             <button key={t.value} role="tab" aria-selected={type === t.value} onClick={() => setType(t.value)}
-              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors", type === t.value ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-muted hover:text-foreground")}>
+              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors", type === t.value ? "border-primary/60 bg-primary-soft font-medium text-foreground" : "border-border bg-surface text-muted hover:border-primary/40 hover:text-foreground")}>
               {t.label}
             </button>
           ))}

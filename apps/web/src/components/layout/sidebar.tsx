@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { navGroups, secondaryNav, type NavItem } from "@/config/navigation";
+import { useProjectActions } from "@/features/projects/projects-context";
 import { useHealth } from "@/hooks/use-health";
 import { transitions } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,16 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
   );
 }
 
+/** Primary call to action: opens the new-design dialog. */
+function CreateButton({ collapsed, onDone }: { collapsed: boolean; onDone?: () => void }) {
+  const { createProject } = useProjectActions();
+  return (
+    <Button onClick={() => { onDone?.(); createProject(); }} aria-label="Create new design" icon={collapsed} size="lg" className={cn(!collapsed && "w-full")}>
+      <Plus className="h-4 w-4" />{!collapsed && " New design"}
+    </Button>
+  );
+}
+
 /** Compact API health indicator (moved here from the dashboard). */
 function ApiStatus() {
   const { state } = useHealth();
@@ -55,7 +66,7 @@ function ApiStatus() {
 
 function SidebarContent({ collapsed, onNavigate, onToggle, onClose }: { collapsed: boolean; onNavigate?: () => void; onToggle?: () => void; onClose?: () => void }) {
   return (
-    <div className="flex h-full flex-col">
+    <div className="sidebar-glow flex h-full flex-col">
       <div className={cn("flex h-16 shrink-0 items-center border-b border-border", collapsed ? "justify-center" : "justify-between px-5")}>
         <Logo showText={!collapsed} />
         {onClose && (
@@ -63,6 +74,9 @@ function SidebarContent({ collapsed, onNavigate, onToggle, onClose }: { collapse
             <X className="h-4 w-4" />
           </Button>
         )}
+      </div>
+      <div className={cn("shrink-0 px-3 pt-4", collapsed && "flex justify-center")}>
+        <CreateButton collapsed={collapsed} onDone={onNavigate} />
       </div>
       <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3" aria-label="Main">
         {navGroups.map((group, i) => (

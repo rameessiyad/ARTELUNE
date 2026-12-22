@@ -24,8 +24,8 @@ export function WelcomeHero() {
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={transitions.slow} className="text-sm font-medium text-white/70">
           {greeting(new Date().getHours())}, {first}
         </motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...transitions.slow, delay: 0.06 }} className="font-display mt-2 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-[2.6rem]">
-          What will you <span className="bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">create</span> today?
+        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...transitions.slow, delay: 0.06 }} className="font-display mt-2 text-3xl font-semibold leading-[1.1] sm:text-[2.6rem]">
+          What will you <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(100deg, #fff 10%, color-mix(in srgb, var(--g2) 55%, #fff) 60%, color-mix(in srgb, var(--g1) 45%, #fff))" }}>create</span> today?
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...transitions.slow, delay: 0.12 }} className="mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
           Pick up where you left off, start from a template, or open a blank canvas.
