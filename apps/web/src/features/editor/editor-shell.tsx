@@ -2,18 +2,19 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { MousePointerClick } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { transitions } from "@/lib/motion";
 import type { DesignDocument, Project } from "@/types/api";
 import { EditorContext, useLayers, type EditorContextValue } from "./editor-context";
-import { EditorEngine } from "./engine/editor-engine";
+import type { EditorEngine } from "./engine/editor-engine";
 import { EditorHeader } from "./header/editor-header";
 import { PropertiesPanel } from "./panels/properties-panel";
 import { ToolPanel } from "./panels/tool-panel";
 import { ToolRail, type Tool } from "./tool-rail";
 import { useEditorSession } from "./use-editor-session";
 import { useEditorShortcuts } from "./use-editor-shortcuts";
+import { useEngineStage } from "./use-engine-stage";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function EmptyCanvasHint() {
@@ -31,53 +32,10 @@ function EmptyCanvasHint() {
 }
 
 export function EditorShell({ project, doc }: { project: Project; doc: DesignDocument }) {
-  const stage = useRef<HTMLDivElement>(null);
-  const [engine, setEngine] = useState<EditorEngine | null>(null);
+  const { stage, engine } = useEngineStage(doc);
   const [tool, setTool] = useState<Tool>("select");
   const [propsOpen, setPropsOpen] = useState(false);
   const desktop = useMediaQuery("(min-width: 1024px)", true);
-
-  // Engine lifecycle. The <canvas> is created imperatively because Fabric rewrites its DOM.
-  useEffect(() => {
-    const host = stage.current;
-    if (!host) return;
-    let cancelled = false;
-    const e = new EditorEngine();
-    const el = document.createElement("canvas");
-    host.appendChild(el);
-    const rect = host.getBoundingClientRect();
-    e.mount(el, Math.max(rect.width, 100), Math.max(rect.height, 100));
-
-    const ro = new ResizeObserver(() => {
-      const r = host.getBoundingClientRect();
-      e.resize(r.width, r.height);
-    });
-    ro.observe(host);
-
-    // Ctrl/pinch = zoom at cursor, plain wheel/trackpad = pan. Must be non-passive to stop page zoom/scroll.
-    const onWheel = (ev: WheelEvent) => {
-      ev.preventDefault();
-      const r = host.getBoundingClientRect();
-      if (ev.ctrlKey || ev.metaKey) {
-        const k = Math.abs(ev.deltaY) < 50 ? 0.01 : 0.002;
-        e.zoomBy(Math.exp(-ev.deltaY * k), { x: ev.clientX - r.left, y: ev.clientY - r.top });
-      } else e.panBy(-ev.deltaX, -ev.deltaY);
-    };
-    host.addEventListener("wheel", onWheel, { passive: false });
-
-    e.load(doc)
-      .then(() => !cancelled && setEngine(e))
-      .catch(() => !cancelled && setEngine(e)); // an unreadable document still opens as an empty canvas
-    return () => {
-      cancelled = true;
-      host.removeEventListener("wheel", onWheel);
-      ro.disconnect();
-      e.dispose();
-      host.replaceChildren();
-    };
-    // The document is only used for the initial load; later changes go through the engine.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const session = useEditorSession(engine, project.id, doc.version);
   const save = useCallback(() => void session.flush(), [session]);

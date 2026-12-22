@@ -52,7 +52,7 @@ export function WorkspaceDetailsCard() {
     <Card className="p-6">
       <h2 className="text-base font-semibold">Workspace</h2>
       <p className="mt-0.5 text-sm text-muted">{canEdit ? "Name and describe your workspace." : "Only owners and admins can edit workspace details."}</p>
-      <form onSubmit={save} noValidate className="mt-5 max-w-xl space-y-4">
+      <form onSubmit={save} noValidate className="mt-5 space-y-4">
         <FormError message={error} />
         <Field label="Workspace name" error={nameError}>
           {(p) => <Input {...p} value={name} maxLength={80} disabled={!canEdit} onChange={(e) => setName(e.target.value)} />}

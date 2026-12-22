@@ -184,11 +184,12 @@ function MultiProperties({ s }: { s: SelectionSnapshot }) {
 }
 
 /** Context-sensitive properties. Reads engine snapshots; every edit goes straight to the canvas object. */
-export function PropertiesPanel() {
+/** `whenEmpty` replaces the canvas settings shown when nothing is selected (presentations show slide settings). */
+export function PropertiesPanel({ whenEmpty }: { whenEmpty?: React.ReactNode } = {}) {
   const s = useSelection();
   return (
     <div className="h-full overflow-y-auto" aria-label="Properties">
-      {s.count === 0 ? <CanvasProperties /> : s.kind === "multi" ? <MultiProperties s={s} /> : <ObjectProperties s={s} />}
+      {s.count === 0 ? (whenEmpty ?? <CanvasProperties />) : s.kind === "multi" ? <MultiProperties s={s} /> : <ObjectProperties s={s} />}
     </div>
   );
 }

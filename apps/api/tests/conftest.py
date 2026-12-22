@@ -35,7 +35,7 @@ def _clean_db():
     reset_rate_limits()
     yield
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE users, workspaces, workspace_members, projects, refresh_tokens, design_documents, assets, asset_folders, templates, template_favorites RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE users, workspaces, workspace_members, projects, refresh_tokens, design_documents, presentations, slides, assets, asset_folders, templates, template_favorites RESTART IDENTITY CASCADE"))
 
 
 def new_client() -> TestClient:

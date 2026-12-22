@@ -45,11 +45,11 @@ function png(w,h,rgb){ const chunk=(t,d)=>{ const len=Buffer.alloc(4); len.write
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(BASE + "/", { timeout: 15000 });
-    await page.getByText("Welcome back, Eve").waitFor();
+    await page.getByText(/What will you/).waitFor();
   });
 
   await step("create a project from the dashboard", async () => {
-    await page.getByRole("button", { name: /Create New Design/ }).first().click();
+    await page.getByRole("button", { name: /Create new design/ }).first().click();
     await page.getByLabel("Project name").fill("E2E Poster");
     await page.getByRole("button", { name: "Create project" }).click();
     await page.getByText("E2E Poster").first().waitFor();

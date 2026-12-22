@@ -9,8 +9,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { designsApi } from "@/lib/api/designs";
+import { presentationsApi } from "@/lib/api/presentations";
 import { projectsApi } from "@/lib/api/projects";
-import type { DesignDocument, Project } from "@/types/api";
+import type { DesignDocument, Presentation, Project } from "@/types/api";
 import { cn } from "@/lib/utils";
 
 function EditorSkeleton() {
@@ -29,7 +30,14 @@ function EditorSkeleton() {
 // Fabric.js touches `window`, so the editor chunk is client-only.
 const EditorShell = dynamic(() => import("./editor-shell").then((m) => m.EditorShell), { ssr: false, loading: () => <EditorSkeleton /> });
 
-type State = { status: "loading" } | { status: "error"; message: string; notFound: boolean } | { status: "ready"; project: Project; doc: DesignDocument };
+// Presentations edit many slides on the same engine; their shell lives in the presentation feature.
+const PresentationShell = dynamic(() => import("@/features/presentation/presentation-shell").then((m) => m.PresentationShell), { ssr: false, loading: () => <EditorSkeleton /> });
+
+type State =
+  | { status: "loading" }
+  | { status: "error"; message: string; notFound: boolean }
+  | { status: "ready"; kind: "design"; project: Project; doc: DesignDocument }
+  | { status: "ready"; kind: "deck"; project: Project; deck: Presentation };
 
 /** Loads the project and its design document (created on first open) before mounting the editor. */
 export function EditorApp({ projectId }: { projectId: string }) {
@@ -39,8 +47,13 @@ export function EditorApp({ projectId }: { projectId: string }) {
   useEffect(() => {
     const c = new AbortController();
     setState({ status: "loading" });
-    Promise.all([projectsApi.get(projectId, c.signal), designsApi.get(projectId, c.signal)])
-      .then(([project, doc]) => setState({ status: "ready", project, doc }))
+    // The project type decides which document to open: a slide deck or a single canvas.
+    projectsApi.get(projectId, c.signal)
+      .then(async (project): Promise<State> =>
+        project.project_type === "presentation"
+          ? { status: "ready", kind: "deck", project, deck: await presentationsApi.get(projectId, c.signal) }
+          : { status: "ready", kind: "design", project, doc: await designsApi.get(projectId, c.signal) })
+      .then((ready) => setState(ready))
       .catch((err: unknown) => {
         if (c.signal.aborted) return;
         const status = err instanceof ApiError ? err.status : undefined;
@@ -68,5 +81,6 @@ export function EditorApp({ projectId }: { projectId: string }) {
       </div>
     );
   }
+  if (state.kind === "deck") return <PresentationShell key={state.project.id} project={state.project} deck={state.deck} />;
   return <EditorShell key={state.project.id} project={state.project} doc={state.doc} />;
 }

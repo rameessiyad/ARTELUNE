@@ -164,8 +164,11 @@ export class EditorEngine {
 
   /* ------------------------------------------------------------------ document load / save */
 
-  /** Replaces the canvas with a stored design. Fonts are loaded first so text measures correctly. */
-  async load(doc: Pick<DesignDocument, "canvas_json" | "canvas_width" | "canvas_height" | "background_color">) {
+  /**
+   * Replaces the canvas with a stored design. Fonts are loaded first so text measures correctly.
+   * Pass `history` to resume a slide's own undo stack (presentations); otherwise history starts fresh.
+   */
+  async load(doc: Pick<DesignDocument, "canvas_json" | "canvas_width" | "canvas_height" | "background_color">, history?: History) {
     const c = this.canvas;
     if (!c) return;
     const runtime = fromStoredJson(doc.canvas_json, resolveAssetUrl);
@@ -178,14 +181,24 @@ export class EditorEngine {
     } finally {
       this.restoring = false;
     }
-    this.history.reset(JSON.stringify(this.serializeDocument()));
-    this.snap.history = { canUndo: false, canRedo: false };
+    if (history) this.history = history;
+    else {
+      this.history = new History(HISTORY_LIMIT);
+      this.history.reset(JSON.stringify(this.serializeDocument()));
+    }
+    this.snap.history = { canUndo: this.history.canUndo, canRedo: this.history.canRedo };
     this.userMovedViewport = false;
     this.fit();
     this.refreshSelection();
     this.emit("artboard");
     this.emit("history");
     this.emit("layers");
+    c.requestRenderAll(); // renderOnAddRemove is off, so a reload (e.g. switching slides) must ask for a paint
+  }
+
+  /** The undo stack of the document currently on the canvas (presentations stash it per slide). */
+  currentHistory(): History {
+    return this.history;
   }
 
   /** Runtime JSON (absolute image URLs). Used for history, rendering and export. */

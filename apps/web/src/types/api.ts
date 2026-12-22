@@ -152,3 +152,37 @@ export interface DesignSavePayload {
   canvas_height: number;
   background_color: string;
 }
+
+/* ---- Presentations ---------------------------------------------------------- */
+export interface Slide {
+  id: string;
+  layout: string;
+  canvas_json: CanvasJson;
+  background_color: string;
+  notes: string;
+  is_hidden: boolean;
+}
+
+export interface Presentation {
+  id: string;
+  project_id: string;
+  workspace_id: string;
+  slide_width: number;
+  slide_height: number;
+  version: number;
+  slides: Slide[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** `canvas_json` is omitted for slides whose content hasn't changed since the last save. */
+export interface SlideSave extends Omit<Slide, "canvas_json"> {
+  canvas_json?: CanvasJson;
+}
+
+export interface PresentationSavePayload {
+  base_version: number;
+  slide_width: number;
+  slide_height: number;
+  slides: SlideSave[];
+}
